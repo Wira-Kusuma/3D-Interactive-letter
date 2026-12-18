@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Custom Text - Pause/Play Rotation & Galaxy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #030712;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            cursor: none;
+        }
+        .ui-container {
+            position: absolute;
+            top: 20px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #00ff87, #60efff, #4285f4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+            pointer-events: auto;
+        }
+        input[type="text"] {
+            background: rgba(13, 27, 42, 0.8);
+            border: 1px solid #1b263b;
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            outline: none;
+            text-align: center;
+            width: 120px;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        input[type="text"]:focus {
+            border-color: #00ff87;
+            box-shadow: 0 0 10px rgba(0, 255, 135, 0.4);
+        }
+        .action-btn {
+            background: rgba(13, 27, 42, 0.8);
+            border: 1px solid #1b263b;
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        .action-btn:hover {
+            background: #60efff;
+            color: #030712;
+            border-color: #60efff;
+            box-shadow: 0 0 15px rgba(96, 239, 255, 0.5);
+        }
+        .theme-buttons {
+            display: flex;
+            gap: 8px;
+            pointer-events: auto;
+        }
+        .theme-btn {
+            background: rgba(13, 27, 42, 0.8);
+            border: 1px solid #1b263b;
+            color: #7b8c9e;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        .theme-btn:hover, .theme-btn.active {
+            background: #00ff87;
+            color: #030712;
+            border-color: #00ff87;
+            box-shadow: 0 0 15px rgba(0, 255, 135, 0.5);
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+        #custom-cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #00ff87;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 999;
+            box-shadow: 0 0 10px #00ff87;
+            transition: width 0.2s, height 0.2s, border-color 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="custom-cursor"></div>
+
+    <div class="ui-container">
+        <h1>INTERACTIVE 3D TEXT</h1>
+        <div class="controls">
+            <input type="text" id="textInput" value="W" maxlength="4" placeholder="Ketik...">
+            <button class="action-btn" id="pauseBtn" onclick="toggleRotation()">Pause Rotasi</button>
+        </div>
+        <div class="theme-buttons">
+            <button class="theme-btn active" onclick="setTheme('neon')">Neon</button>
+            <button class="theme-btn" onclick="setTheme('sunset')">Sunset</button>
+            <button class="theme-btn" onclick="setTheme('cyberpunk')">Cyberpunk</button>
+            <button class="theme-btn" onclick="setTheme('rainbow')">Pelangi</button>
+        </div>
+    </div>
+
+    <canvas id="letterCanvas"></canvas>
+    <canvas id="textCanvas" style="display:none;"></canvas>
+
+    <script>
+        const canvas = document.getElementById('letterCanvas');
+        const ctx = canvas.getContext('2d');
+        const textCanvas = document.getElementById('textCanvas');
+        const textCtx = textCanvas.getContext('2d');
+        const cursor = document.getElementById('custom-cursor');
+        const textInput = document.getElementById('textInput');
+        const pauseBtn = document.getElementById('pauseBtn');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let rotationX = 0.2;
+        let rotationY = 0;
+        let isAutoRotating = true;
+        let isDragging = false;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+
+        let mouseX = -9999;
+        let mouseY = -9999;
+        let currentTheme = 'neon';
+
+        function toggleRotation() {
+            isAutoRotating = !isAutoRotating;
+            pauseBtn.textContent = isAutoRotating ? "Pause Rotasi" : "Play Rotasi";
+            pauseBtn.style.borderColor = isAutoRotating ? "#1b263b" : "#00ff87";
+        }
+
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (theme === 'neon') cursor.style.borderColor = '#00ff87', cursor.style.boxShadow = '0 0 10px #00ff87';
+            else if (theme === 'sunset') cursor.style.borderColor = '#ff0080', cursor.style.boxShadow = '0 0 10px #ff0080';
+            else if (theme === 'cyberpunk') cursor.style.borderColor = '#ffe600', cursor.style.boxShadow = '0 0 10px #ffe600';
+            else cursor.style.borderColor = '#ffffff', cursor.style.boxShadow = '0 0 10px #ffffff';
+        }
+
+        const trailParticles = [];
+        let particles = [];
+        const stars = [];
+        const numStars = 250;
+
+        for (let i = 0; i < numStars; i++) {
+            stars.push({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                ox: Math.random() * window.innerWidth,
+                oy: Math.random() * window.innerHeight,
+                size: Math.random() * 1.5,
+                baseAlpha: 0.2 + Math.random() * 0.5,
+                vx: 0,
+                vy: 0
+            });
+        }
+
+        function generateTextParticles(text) {
+            textCanvas.width = 400;
+            textCanvas.height = 150;
+            textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+            textCtx.font = 'bold 90px sans-serif';
+            textCtx.fillStyle = '#ffffff';
+            textCtx.textAlign = 'center';
+            textCtx.textBaseline = 'middle';
+            textCtx.fillText(text, textCanvas.width / 2, textCanvas.height / 2);
+
+            const imageData = textCtx.getImageData(0, 0, textCanvas.width, textCanvas.height);
+            const pixels = imageData.data;
+            const targetCoords = [];
+
+            for (let y = 0; y < textCanvas.height; y += 2) {
+                for (let x = 0; x < textCanvas.width; x += 2) {
+                    const index = (y * textCanvas.width + x) * 4;
+                    if (pixels[index + 3] > 128) {
+                        targetCoords.push({
+                            x: x - textCanvas.width / 2,
+                            y: y - textCanvas.height / 2
+                        });
+                    }
+                }
+            }
+
+            particles = [];
+            const totalParticles = 2500;
+            for (let i = 0; i < totalParticles; i++) {
+                const target = targetCoords[Math.floor(Math.random() * targetCoords.length)] || { x: 0, y: 0 };
+                const ox = target.x * 1.5;
+                const oy = target.y * 1.5;
+                const oz = (Math.random() - 0.5) * 30;
+
+                particles.push({
+                    ox: ox, oy: oy, oz: oz,
+                    x: ox + (Math.random() - 0.5) * 200,
+                    y: oy + (Math.random() - 0.5) * 200,
+                    z: oz + (Math.random() - 0.5) * 200,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: (Math.random() - 0.5) * 10,
+                    vz: (Math.random() - 0.5) * 10,
+                    colorRandom: Math.random()
+                });
+            }
+        }
+
+        generateTextParticles("W");
+
+        textInput.addEventListener('input', (e) => {
+            const val = e.target.value.trim() || "W";
+            generateTextParticles(val);
+        });
+
+        window.addEventListener('click', (e) => {
+            if(e.target.classList.contains('theme-btn') || e.target.id === 'textInput' || e.target.id === 'pauseBtn') return;
+
+            particles.forEach(p => {
+                const angle = Math.random() * Math.PI * 2;
+                const phi = Math.random() * Math.PI - Math.PI / 2;
+                const force = 12 + Math.random() * 15;
+
+                p.vx += Math.cos(angle) * Math.cos(phi) * force;
+                p.vy += Math.sin(phi) * force;
+                p.vz += Math.sin(angle) * Math.cos(phi) * force;
+            });
+
+            cursor.style.width = '35px';
+            cursor.style.height = '35px';
+            setTimeout(() => {
+                cursor.style.width = '20px';
+                cursor.style.height = '20px';
+            }, 200);
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            cursor.style.left = mouseX + 'px';
+            cursor.style.top = mouseY + 'px';
+
+            for (let i = 0; i < 4; i++) {
+                trailParticles.push({
+                    x: mouseX,
+                    y: mouseY,
+                    vx: (Math.random() - 0.5) * 3,
+                    vy: (Math.random() - 0.5) * 3,
+                    life: 1.0,
+                    decay: 0.02 + Math.random() * 0.025,
+                    size: 1 + Math.random() * 2.5,
+                    colorRandom: Math.random()
+                });
+            }
+
+            if (!isDragging) return;
+            rotationY += (e.clientX - lastMouseX) * 0.005;
+            rotationX += (e.clientY - lastMouseY) * 0.005;
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+        });
+
+        window.addEventListener('mousedown', (e) => {
+            if(e.target.classList.contains('theme-btn') || e.target.id === 'textInput' || e.target.id === 'pauseBtn') return;
+            isDragging = true;
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+        });
+
+        window.addEventListener('mouseup', () => isDragging = false);
+
+        function getColor(rand, alpha) {
+            if (currentTheme === 'neon') {
+                return rand < 0.5 ? `rgba(0, 255, 135, ${alpha})` : `rgba(96, 239, 255, ${alpha})`;
+            } else if (currentTheme === 'sunset') {
+                return rand < 0.5 ? `rgba(255, 0, 128, ${alpha})` : `rgba(255, 165, 0, ${alpha})`;
+            } else if (currentTheme === 'cyberpunk') {
+                return rand < 0.5 ? `rgba(255, 230, 0, ${alpha})` : `rgba(0, 240, 255, ${alpha})`;
+            } else {
+                const hue = Math.floor(rand * 360);
+                return `hsla(${hue}, 100%, 50%, ${alpha})`;
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(3, 7, 18, 0.25)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (isAutoRotating && !isDragging) {
+                rotationY += 0.005;
+            }
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            stars.forEach(star => {
+                star.x += star.vx;
+                star.y += star.vy;
+                star.vx += (star.ox - star.x) * 0.05;
+                star.vy += (star.oy - star.y) * 0.05;
+                star.vx *= 0.8;
+                star.vy *= 0.8;
+
+                const dx = star.x - mouseX;
+                const dy = star.y - mouseY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const minDist = 100;
+
+                if (dist < minDist && dist > 0) {
+                    const force = (minDist - dist) / minDist;
+                    star.vx += (dx / dist) * force * 2;
+                    star.vy += (dy / dist) * force * 2;
+                }
+
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.baseAlpha})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            for (let i = trailParticles.length - 1; i >= 0; i--) {
+                let tp = trailParticles[i];
+                tp.x += tp.vx;
+                tp.y += tp.vy;
+                tp.life -= tp.decay;
+
+                if (tp.life <= 0) {
+                    trailParticles.splice(i, 1);
+                } else {
+                    ctx.fillStyle = getColor(tp.colorRandom, tp.life);
+                    ctx.beginPath();
+                    ctx.arc(tp.x, tp.y, tp.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.z += p.vz;
+
+                p.vx += (p.ox - p.x) * 0.06;
+                p.vy += (p.oy - p.y) * 0.06;
+                p.vz += (p.oz - p.z) * 0.06;
+
+                p.vx *= 0.82;
+                p.vy *= 0.82;
+                p.vz *= 0.82;
+            });
+
+            const projected = particles.map(p => {
+                let x1 = p.x * Math.cos(rotationY) - p.z * Math.sin(rotationY);
+                let z1 = p.z * Math.cos(rotationY) + p.x * Math.sin(rotationY);
+                let y1 = p.y;
+
+                let y2 = y1 * Math.cos(rotationX) - z1 * Math.sin(rotationX);
+                let z2 = z1 * Math.cos(rotationX) + y1 * Math.sin(rotationX);
+                let x2 = x1;
+
+                const screenX = x2 + centerX;
+                const screenY = y2 + centerY;
+
+                const dx = screenX - mouseX;
+                const dy = screenY - mouseY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const minDist = 80;
+
+                if (dist < minDist && dist > 0) {
+                    const force = (minDist - dist) / minDist;
+                    p.vx += (dx / dist) * force * 3.5;
+                    p.vy += (dy / dist) * force * 3.5;
+                }
+
+                return {
+                    x: screenX,
+                    y: screenY,
+                    z: z2,
+                    colorRandom: p.colorRandom
+                };
+            });
+
+            projected.sort((a, b) => a.z - b.z);
+
+            projected.forEach(p => {
+                const alpha = (p.z + 100) / 200;
+                if (alpha < 0.05) return;
+
+                const size = Math.max(0.6, alpha * 2.5);
+                ctx.fillStyle = getColor(p.colorRandom, alpha);
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
