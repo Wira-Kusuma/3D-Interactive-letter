@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Custom Text - Pause/Play Rotation & Galaxy</title>
+    <title>3D Cosmic Sandbox - Repulsion Shockwave Explosion</title>
     <style>
         * {
             margin: 0;
@@ -24,7 +24,7 @@
         }
         .ui-container {
             position: absolute;
-            top: 20px;
+            top: 15px;
             z-index: 10;
             display: flex;
             flex-direction: column;
@@ -32,66 +32,93 @@
             pointer-events: none;
         }
         h1 {
-            font-size: 1.5rem;
-            margin-bottom: 5px;
+            font-size: 1.1rem;
+            margin-bottom: 3px;
             letter-spacing: 2px;
-            background: linear-gradient(135deg, #00ff87, #60efff, #4285f4);
+            background: linear-gradient(135deg, #00ff87, #ff4500, #9400d3, #00f0ff);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             text-align: center;
         }
+        p {
+            font-size: 0.65rem;
+            color: #7b8c9e;
+            margin-bottom: 5px;
+            text-align: center;
+        }
         .controls {
             display: flex;
-            gap: 10px;
-            margin-bottom: 8px;
+            gap: 6px;
+            margin-bottom: 5px;
             pointer-events: auto;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
         }
-        input[type="text"] {
+        input[type="text"], select {
             background: rgba(13, 27, 42, 0.8);
             border: 1px solid #1b263b;
             color: #ffffff;
-            padding: 6px 14px;
+            padding: 4px 10px;
             border-radius: 20px;
-            font-size: 0.9rem;
+            font-size: 0.75rem;
             outline: none;
             text-align: center;
-            width: 120px;
             backdrop-filter: blur(5px);
             transition: all 0.3s ease;
         }
-        input[type="text"]:focus {
+        input[type="text"] {
+            width: 70px;
+        }
+        input[type="text"]:focus, select:focus {
             border-color: #00ff87;
             box-shadow: 0 0 10px rgba(0, 255, 135, 0.4);
+        }
+        .control-wrapper {
+            background: rgba(13, 27, 42, 0.8);
+            border: 1px solid #1b263b;
+            color: #ffffff;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        input[type="range"] {
+            accent-color: #00ff87;
+            cursor: pointer;
+            width: 55px;
         }
         .action-btn {
             background: rgba(13, 27, 42, 0.8);
             border: 1px solid #1b263b;
             color: #ffffff;
-            padding: 6px 14px;
+            padding: 4px 10px;
             border-radius: 20px;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             cursor: pointer;
             backdrop-filter: blur(5px);
             transition: all 0.3s ease;
         }
         .action-btn:hover {
-            background: #60efff;
+            background: #00ff87;
             color: #030712;
-            border-color: #60efff;
-            box-shadow: 0 0 15px rgba(96, 239, 255, 0.5);
+            border-color: #00ff87;
+            box-shadow: 0 0 15px rgba(0, 255, 135, 0.5);
         }
         .theme-buttons {
             display: flex;
-            gap: 8px;
+            gap: 5px;
             pointer-events: auto;
         }
         .theme-btn {
             background: rgba(13, 27, 42, 0.8);
             border: 1px solid #1b263b;
             color: #7b8c9e;
-            padding: 5px 12px;
+            padding: 3px 8px;
             border-radius: 20px;
-            font-size: 0.75rem;
+            font-size: 0.65rem;
             cursor: pointer;
             backdrop-filter: blur(5px);
             transition: all 0.3s ease;
@@ -129,10 +156,31 @@
     <div id="custom-cursor"></div>
 
     <div class="ui-container">
-        <h1>INTERACTIVE 3D TEXT</h1>
+        <h1>3D COSMIC SANDBOX & REPULSION BLAST</h1>
+        <p>Ledakan kosmik kini menghempaskan bintang dan objek 3D ke segala penjuru!</p>
         <div class="controls">
-            <input type="text" id="textInput" value="W" maxlength="4" placeholder="Ketik...">
-            <button class="action-btn" id="pauseBtn" onclick="toggleRotation()">Pause Rotasi</button>
+            <select id="shapeSelect" onchange="updateShapeMode()">
+                <option value="text">Teks Kustom</option>
+                <option value="planet">Planet Bumi</option>
+                <option value="saturn">Cincin Saturnus</option>
+            </select>
+            <input type="text" id="textInput" value="W" maxlength="4" placeholder="Teks">
+            <select id="ammoSelect">
+                <option value="fireball">🔥 Bola Api</option>
+                <option value="arrow">🏹 Panah Laser</option>
+                <option value="star">✨ Nova Bintang</option>
+                <option value="blackhole">🌀 Mini Blackhole</option>
+                <option value="plasma">⚡ Plasma Petir</option>
+            </select>
+            <div class="control-wrapper">
+                <label for="speedRange" style="font-size:0.65rem;">Kecepatan:</label>
+                <input type="range" id="speedRange" min="10" max="45" value="25">
+            </div>
+            <div class="control-wrapper">
+                <label for="gravityRange" style="font-size:0.65rem;">Kekuatan:</label>
+                <input type="range" id="gravityRange" min="0.5" max="4.0" step="0.5" value="2.0">
+            </div>
+            <button class="action-btn" id="pauseBtn" onclick="toggleRotation()">Pause</button>
         </div>
         <div class="theme-buttons">
             <button class="theme-btn active" onclick="setTheme('neon')">Neon</button>
@@ -152,6 +200,10 @@
         const textCtx = textCanvas.getContext('2d');
         const cursor = document.getElementById('custom-cursor');
         const textInput = document.getElementById('textInput');
+        const shapeSelect = document.getElementById('shapeSelect');
+        const ammoSelect = document.getElementById('ammoSelect');
+        const speedRange = document.getElementById('speedRange');
+        const gravityRange = document.getElementById('gravityRange');
         const pauseBtn = document.getElementById('pauseBtn');
 
         function resizeCanvas() {
@@ -174,7 +226,7 @@
 
         function toggleRotation() {
             isAutoRotating = !isAutoRotating;
-            pauseBtn.textContent = isAutoRotating ? "Pause Rotasi" : "Play Rotasi";
+            pauseBtn.textContent = isAutoRotating ? "Pause" : "Play";
             pauseBtn.style.borderColor = isAutoRotating ? "#1b263b" : "#00ff87";
         }
 
@@ -190,9 +242,12 @@
         }
 
         const trailParticles = [];
+        const meteors = [];
+        const projectils = [];
+        const cosmicExplosions = [];
         let particles = [];
         const stars = [];
-        const numStars = 250;
+        const numStars = 300;
 
         for (let i = 0; i < numStars; i++) {
             stars.push({
@@ -207,72 +262,130 @@
             });
         }
 
-        function generateTextParticles(text) {
-            textCanvas.width = 400;
-            textCanvas.height = 150;
-            textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
-            textCtx.font = 'bold 90px sans-serif';
-            textCtx.fillStyle = '#ffffff';
-            textCtx.textAlign = 'center';
-            textCtx.textBaseline = 'middle';
-            textCtx.fillText(text, textCanvas.width / 2, textCanvas.height / 2);
+        function spawnMeteor() {
+            meteors.push({
+                x: Math.random() * window.innerWidth,
+                y: -50,
+                z: Math.random() * 200 - 100,
+                length: 80 + Math.random() * 100,
+                speed: 8 + Math.random() * 10,
+                angle: Math.PI / 4 + (Math.random() - 0.5) * 0.2,
+                colorRandom: Math.random()
+            });
+        }
 
-            const imageData = textCtx.getImageData(0, 0, textCanvas.width, textCanvas.height);
-            const pixels = imageData.data;
-            const targetCoords = [];
+        function spawnProjectile(targetX, targetY, type, speed) {
+            projectils.push({
+                x: window.innerWidth / 2,
+                y: window.innerHeight + 50,
+                targetX: targetX,
+                targetY: targetY,
+                speed: speed,
+                type: type,
+                size: type === 'star' ? 12 : 9,
+                sparks: []
+            });
+        }
 
-            for (let y = 0; y < textCanvas.height; y += 2) {
-                for (let x = 0; x < textCanvas.width; x += 2) {
-                    const index = (y * textCanvas.width + x) * 4;
-                    if (pixels[index + 3] > 128) {
-                        targetCoords.push({
-                            x: x - textCanvas.width / 2,
-                            y: y - textCanvas.height / 2
-                        });
-                    }
-                }
-            }
-
+        function generateParticles(mode, customText = "W") {
             particles = [];
             const totalParticles = 2500;
-            for (let i = 0; i < totalParticles; i++) {
-                const target = targetCoords[Math.floor(Math.random() * targetCoords.length)] || { x: 0, y: 0 };
-                const ox = target.x * 1.5;
-                const oy = target.y * 1.5;
-                const oz = (Math.random() - 0.5) * 30;
 
-                particles.push({
-                    ox: ox, oy: oy, oz: oz,
-                    x: ox + (Math.random() - 0.5) * 200,
-                    y: oy + (Math.random() - 0.5) * 200,
-                    z: oz + (Math.random() - 0.5) * 200,
-                    vx: (Math.random() - 0.5) * 10,
-                    vy: (Math.random() - 0.5) * 10,
-                    vz: (Math.random() - 0.5) * 10,
-                    colorRandom: Math.random()
-                });
+            if (mode === 'text') {
+                textCanvas.width = 400;
+                textCanvas.height = 150;
+                textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+                textCtx.font = 'bold 90px sans-serif';
+                textCtx.fillStyle = '#ffffff';
+                textCtx.textAlign = 'center';
+                textCtx.textBaseline = 'middle';
+                textCtx.fillText(customText, textCanvas.width / 2, textCanvas.height / 2);
+
+                const imageData = textCtx.getImageData(0, 0, textCanvas.width, textCanvas.height);
+                const pixels = imageData.data;
+                const targetCoords = [];
+
+                for (let y = 0; y < textCanvas.height; y += 2) {
+                    for (let x = 0; x < textCanvas.width; x += 2) {
+                        const index = (y * textCanvas.width + x) * 4;
+                        if (pixels[index + 3] > 128) {
+                            targetCoords.push({ x: x - textCanvas.width / 2, y: y - textCanvas.height / 2 });
+                        }
+                    }
+                }
+
+                for (let i = 0; i < totalParticles; i++) {
+                    const target = targetCoords[Math.floor(Math.random() * targetCoords.length)] || { x: 0, y: 0 };
+                    const ox = target.x * 1.5;
+                    const oy = target.y * 1.5;
+                    const oz = (Math.random() - 0.5) * 30;
+                    addParticle(ox, oy, oz);
+                }
+            } else if (mode === 'planet') {
+                const radius = 90;
+                for (let i = 0; i < totalParticles; i++) {
+                    const phi = Math.acos(1 - 2 * (i / totalParticles));
+                    const theta = Math.sqrt(totalParticles * Math.PI) * phi;
+                    const ox = radius * Math.cos(theta) * Math.sin(phi);
+                    const oy = radius * Math.sin(theta) * Math.sin(phi);
+                    const oz = radius * Math.cos(phi);
+                    addParticle(ox, oy, oz);
+                }
+            } else if (mode === 'saturn') {
+                const radius = 60;
+                for (let i = 0; i < totalParticles; i++) {
+                    let ox, oy, oz;
+                    if (i < totalParticles * 0.4) {
+                        const phi = Math.acos(1 - 2 * (i / (totalParticles * 0.4)));
+                        const theta = Math.sqrt((totalParticles * 0.4) * Math.PI) * phi;
+                        ox = radius * Math.cos(theta) * Math.sin(phi);
+                        oy = radius * Math.sin(theta) * Math.sin(phi);
+                        oz = radius * Math.cos(phi);
+                    } else {
+                        const angle = Math.random() * Math.PI * 2;
+                        const dist = 90 + Math.random() * 70;
+                        ox = Math.cos(angle) * dist;
+                        oy = (Math.random() - 0.5) * 8;
+                        oz = Math.sin(angle) * dist;
+                    }
+                    addParticle(ox, oy, oz);
+                }
             }
         }
 
-        generateTextParticles("W");
+        function addParticle(ox, oy, oz) {
+            particles.push({
+                ox: ox, oy: oy, oz: oz,
+                x: ox + (Math.random() - 0.5) * 200,
+                y: oy + (Math.random() - 0.5) * 200,
+                z: oz + (Math.random() - 0.5) * 200,
+                vx: (Math.random() - 0.5) * 10,
+                vy: (Math.random() - 0.5) * 10,
+                vz: (Math.random() - 0.5) * 10,
+                colorRandom: Math.random()
+            });
+        }
+
+        function updateShapeMode() {
+            const mode = shapeSelect.value;
+            textInput.style.display = (mode === 'text') ? 'inline-block' : 'none';
+            generateParticles(mode, textInput.value.trim() || "W");
+        }
+
+        generateParticles("text", "W");
 
         textInput.addEventListener('input', (e) => {
-            const val = e.target.value.trim() || "W";
-            generateTextParticles(val);
+            if (shapeSelect.value === 'text') {
+                generateParticles('text', e.target.value.trim() || "W");
+            }
         });
 
         window.addEventListener('click', (e) => {
-            if(e.target.classList.contains('theme-btn') || e.target.id === 'textInput' || e.target.id === 'pauseBtn') return;
+            if(e.target.closest('.ui-container')) return;
 
-            particles.forEach(p => {
-                const angle = Math.random() * Math.PI * 2;
-                const phi = Math.random() * Math.PI - Math.PI / 2;
-                const force = 12 + Math.random() * 15;
-
-                p.vx += Math.cos(angle) * Math.cos(phi) * force;
-                p.vy += Math.sin(phi) * force;
-                p.vz += Math.sin(angle) * Math.cos(phi) * force;
-            });
+            const selectedAmmo = ammoSelect.value;
+            const currentSpeed = parseInt(speedRange.value);
+            spawnProjectile(e.clientX, e.clientY, selectedAmmo, currentSpeed);
 
             cursor.style.width = '35px';
             cursor.style.height = '35px';
@@ -310,7 +423,7 @@
         });
 
         window.addEventListener('mousedown', (e) => {
-            if(e.target.classList.contains('theme-btn') || e.target.id === 'textInput' || e.target.id === 'pauseBtn') return;
+            if(e.target.closest('.ui-container')) return;
             isDragging = true;
             lastMouseX = e.clientX;
             lastMouseY = e.clientY;
@@ -341,32 +454,127 @@
 
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
+            const blastPower = parseFloat(gravityRange.value);
 
-            stars.forEach(star => {
-                star.x += star.vx;
-                star.y += star.vy;
-                star.vx += (star.ox - star.x) * 0.05;
-                star.vy += (star.oy - star.y) * 0.05;
-                star.vx *= 0.8;
-                star.vy *= 0.8;
+            if (Math.random() < 0.03) {
+                spawnMeteor();
+            }
 
-                const dx = star.x - mouseX;
-                const dy = star.y - mouseY;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-                const minDist = 100;
+            // 1. Render Meteor Background
+            for (let i = meteors.length - 1; i >= 0; i--) {
+                let m = meteors[i];
+                m.x += Math.cos(m.angle) * m.speed;
+                m.y += Math.sin(m.angle) * m.speed;
 
-                if (dist < minDist && dist > 0) {
-                    const force = (minDist - dist) / minDist;
-                    star.vx += (dx / dist) * force * 2;
-                    star.vy += (dy / dist) * force * 2;
-                }
+                const tailX = m.x - Math.cos(m.angle) * m.length;
+                const tailY = m.y - Math.sin(m.angle) * m.length;
 
-                ctx.fillStyle = `rgba(255, 255, 255, ${star.baseAlpha})`;
+                const grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+                grad.addColorStop(0, getColor(m.colorRandom, 0.8));
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-                ctx.fill();
-            });
+                ctx.moveTo(m.x, m.y);
+                ctx.lineTo(tailX, tailY);
+                ctx.stroke();
 
+                if (m.y > window.innerHeight + 100 || m.x > window.innerWidth + 100) {
+                    meteors.splice(i, 1);
+                }
+            }
+
+            // Update & Render Gelombang Kejut Menghempaskan (Repulsion Blast)
+            for (let i = cosmicExplosions.length - 1; i >= 0; i--) {
+                let exp = cosmicExplosions[i];
+                exp.radius += exp.expansionSpeed;
+                exp.life -= 0.015;
+
+                if (exp.life <= 0 || exp.radius > Math.max(window.innerWidth, window.innerHeight) * 1.5) {
+                    cosmicExplosions.splice(i, 1);
+                } else {
+                    ctx.strokeStyle = exp.color;
+                    ctx.lineWidth = 5;
+                    ctx.globalAlpha = exp.life;
+                    ctx.beginPath();
+                    ctx.arc(exp.x, exp.y, exp.radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1.0;
+                }
+            }
+
+            // 3. Render Amunisi
+            for (let i = projectils.length - 1; i >= 0; i--) {
+                let proj = projectils[i];
+                const dx = proj.targetX - proj.x;
+                const dy = proj.targetY - proj.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < proj.speed) {
+                    let expColor = '#9400d3';
+                    if (proj.type === 'fireball') expColor = '#ff4500';
+                    else if (proj.type === 'arrow') expColor = '#00ff87';
+                    else if (proj.type === 'star') expColor = '#ff00ff';
+                    else if (proj.type === 'blackhole') expColor = '#4b0082';
+                    else if (proj.type === 'plasma') expColor = '#00f0ff';
+
+                    cosmicExplosions.push({
+                        x: proj.targetX,
+                        y: proj.targetY,
+                        radius: 10,
+                        expansionSpeed: 22,
+                        life: 1.0,
+                        color: expColor,
+                        type: proj.type
+                    });
+                    projectils.splice(i, 1);
+                } else {
+                    proj.x += (dx / dist) * proj.speed;
+                    proj.y += (dy / dist) * proj.speed;
+
+                    let sparkColor = '#ff4500';
+                    if (proj.type === 'arrow') sparkColor = '#00ff87';
+                    else if (proj.type === 'star') sparkColor = '#ff00ff';
+                    else if (proj.type === 'blackhole') sparkColor = '#9400d3';
+                    else if (proj.type === 'plasma') sparkColor = '#00f0ff';
+
+                    proj.sparks.push({
+                        x: proj.x,
+                        y: proj.y,
+                        size: Math.random() * 4 + 2,
+                        alpha: 1.0,
+                        color: sparkColor
+                    });
+
+                    for (let s = proj.sparks.length - 1; s >= 0; s--) {
+                        let spark = proj.sparks[s];
+                        spark.alpha -= 0.04;
+                        spark.size *= 0.95;
+
+                        if (spark.alpha <= 0) {
+                            proj.sparks.splice(s, 1);
+                        } else {
+                            ctx.fillStyle = spark.color;
+                            ctx.globalAlpha = spark.alpha;
+                            ctx.beginPath();
+                            ctx.arc(spark.x, spark.y, spark.size, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.globalAlpha = 1.0;
+                        }
+                    }
+
+                    ctx.shadowBlur = 25;
+                    ctx.shadowColor = sparkColor;
+                    ctx.fillStyle = sparkColor;
+                    ctx.beginPath();
+                    ctx.arc(proj.x, proj.y, proj.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            // 4. Render Mouse Trail
             for (let i = trailParticles.length - 1; i >= 0; i--) {
                 let tp = trailParticles[i];
                 tp.x += tp.vx;
@@ -383,6 +591,33 @@
                 }
             }
 
+            // 2. Render & Hempaskan Bintang Background
+            stars.forEach(star => {
+                star.x += star.vx;
+                star.y += star.vy;
+                star.vx += (star.ox - star.x) * 0.05;
+                star.vy += (star.oy - star.y) * 0.05;
+                star.vx *= 0.8;
+                star.vy *= 0.8;
+
+                cosmicExplosions.forEach(exp => {
+                    const bdx = star.x - exp.x; // Dibalik agar menjauh dari pusat ledakan
+                    const bdy = star.y - exp.y;
+                    const bdist = Math.sqrt(bdx * bdx + bdy * bdy);
+                    
+                    if (bdist < exp.radius + 80 && bdist > Math.abs(exp.radius - 80)) {
+                        star.vx += (bdx / bdist) * (14.0 * blastPower);
+                        star.vy += (bdy / bdist) * (14.0 * blastPower);
+                    }
+                });
+
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.baseAlpha})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 5. Partikel Objek 3D (Teks / Planet / Cincin) yang Dihempaskan Ledakan
             particles.forEach(p => {
                 p.x += p.vx;
                 p.y += p.vy;
@@ -392,9 +627,9 @@
                 p.vy += (p.oy - p.y) * 0.06;
                 p.vz += (p.oz - p.z) * 0.06;
 
-                p.vx *= 0.82;
-                p.vy *= 0.82;
-                p.vz *= 0.82;
+                p.vx *= 0.85;
+                p.vy *= 0.85;
+                p.vz *= 0.85;
             });
 
             const projected = particles.map(p => {
@@ -409,16 +644,17 @@
                 const screenX = x2 + centerX;
                 const screenY = y2 + centerY;
 
-                const dx = screenX - mouseX;
-                const dy = screenY - mouseY;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-                const minDist = 80;
-
-                if (dist < minDist && dist > 0) {
-                    const force = (minDist - dist) / minDist;
-                    p.vx += (dx / dist) * force * 3.5;
-                    p.vy += (dy / dist) * force * 3.5;
-                }
+                cosmicExplosions.forEach(exp => {
+                    const bdx = screenX - exp.x; // Vektor dorong keluar menjauh dari titik ledakan
+                    const bdy = screenY - exp.y;
+                    const bdist = Math.sqrt(bdx * bdx + bdy * bdy);
+                    
+                    if (bdist < exp.radius + 60 && bdist > Math.abs(exp.radius - 60)) {
+                        p.vx += (bdx / bdist) * (20.0 * blastPower);
+                        p.vy += (bdy / bdist) * (20.0 * blastPower);
+                        p.vz += (Math.random() - 0.5) * 15 * blastPower;
+                    }
+                });
 
                 return {
                     x: screenX,
